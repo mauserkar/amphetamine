@@ -13,13 +13,12 @@ build:
 	@mkdir -p $(BIN_DIR)
 	CGO_ENABLED=1 go build -trimpath -ldflags="$(LDFLAGS)" -o $(BINARY) $(CMD)
 
-## universal: build a single universal (arm64 + amd64) macOS binary
+## universal: build a universal (arm64 + amd64) binary plus both per-arch binaries
 universal:
 	@mkdir -p $(BIN_DIR)
 	CGO_ENABLED=1 GOOS=darwin GOARCH=arm64 go build -trimpath -ldflags="$(LDFLAGS)" -o $(BIN_DIR)/$(APP)-darwin-arm64 $(CMD)
 	CGO_ENABLED=1 GOOS=darwin GOARCH=amd64 go build -trimpath -ldflags="$(LDFLAGS)" -o $(BIN_DIR)/$(APP)-darwin-amd64 $(CMD)
 	lipo -create -output $(BINARY) $(BIN_DIR)/$(APP)-darwin-arm64 $(BIN_DIR)/$(APP)-darwin-amd64
-	@rm -f $(BIN_DIR)/$(APP)-darwin-arm64 $(BIN_DIR)/$(APP)-darwin-amd64
 
 ## install: install the binary into /usr/local/bin (may require sudo)
 install: build

@@ -53,7 +53,7 @@ cd amphetamine
 # Build for the current architecture into ./bin/amphetamine
 make build
 
-# Or build a single universal (arm64 + amd64) binary
+# Or build the universal (arm64 + amd64) binary plus the per-arch ones
 make universal
 ```
 
@@ -64,3 +64,14 @@ CGO_ENABLED=1 go build -trimpath -ldflags="-s -w" -o bin/amphetamine ./cmd/amphe
 ```
 
 Install it into `/usr/local/bin` with `make install` (may require `sudo`).
+
+## Releases
+
+The [`Release`](.github/workflows/release.yml) workflow builds the binaries
+on every push and pull request. Pushing a tag like `v1.0.0` publishes a
+GitHub release with the binaries attached as raw files (no archives):
+
+- `amphetamine` — universal binary (arm64 + amd64)
+- `amphetamine-darwin-arm64` — Apple Silicon
+- `amphetamine-darwin-amd64` — Intel
+- `amphetamine_sha256.txt` — SHA-256 checksums
