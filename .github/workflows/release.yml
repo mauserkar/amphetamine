@@ -91,18 +91,6 @@ jobs:
           shasum -a 256 amphetamine amphetamine-darwin-arm64 amphetamine-darwin-amd64 > amphetamine_sha256.txt
           cat amphetamine_sha256.txt
 
-      - name: Extract release notes from CHANGELOG
-        run: |
-          set -euo pipefail
-          version="$(cat VERSION)"
-          awk -v v="$version" '
-            index($0, "## [" v "]") == 1 { capture = 1; next }
-            capture && index($0, "## [") == 1 { exit }
-            capture && /^\[[^]]+\]:/ { next }
-            capture { print }
-          ' CHANGELOG.md > release_notes.md
-          cat release_notes.md
-
       - name: Create release with raw binaries
         uses: softprops/action-gh-release@v2
         with:
