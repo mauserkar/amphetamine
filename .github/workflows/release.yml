@@ -46,6 +46,15 @@ jobs:
           file bin/amphetamine bin/amphetamine-darwin-arm64 bin/amphetamine-darwin-amd64
           lipo -info bin/amphetamine
 
+      - name: Verify version
+        run: |
+          set -euo pipefail
+          expected="amphetamine $(cat VERSION)"
+          actual="$(bin/amphetamine --version)"
+          echo "expected: $expected"
+          echo "actual:   $actual"
+          test "$actual" = "$expected"
+
   release:
     name: Publish GitHub release
     if: startsWith(github.ref, 'refs/tags/v')
@@ -56,6 +65,15 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+
+      - name: Check tag matches VERSION
+        run: |
+          set -euo pipefail
+          version="$(cat VERSION)"
+          if [ "v${version}" != "${GITHUB_REF_NAME}" ]; then
+            echo "Tag ${GITHUB_REF_NAME} does not match VERSION (v${version})."
+            exit 1
+          fi
 
       - name: Set up Go
         uses: actions/setup-go@v5
@@ -73,13 +91,26 @@ jobs:
           shasum -a 256 amphetamine amphetamine-darwin-arm64 amphetamine-darwin-amd64 > amphetamine_sha256.txt
           cat amphetamine_sha256.txt
 
+      - name: Extract release notes from CHANGELOG
+        run: |
+          set -euo pipefail
+          version="$(cat VERSION)"
+          awk -v v="$version" '
+            index($0, "## [" v "]") == 1 { capture = 1; next }
+            capture && index($0, "## [") == 1 { exit }
+            capture && /^\[[^]]+\]:/ { next }
+            capture { print }
+          ' CHANGELOG.md > release_notes.md
+          cat release_notes.md
+
       - name: Create release with raw binaries
         uses: softprops/action-gh-release@v2
         with:
+          name: amphetamine ${{ github.ref_name }}
+          body_path: release_notes.md
           files: |
             bin/amphetamine
             bin/amphetamine-darwin-arm64
             bin/amphetamine-darwin-amd64
             bin/amphetamine_sha256.txt
-          generate_release_notes: true
           fail_on_unmatched_files: true

@@ -67,11 +67,17 @@ const (
 	pidFileName     = "amphetamine.pid"
 )
 
+// version is overridden at build time with:
+//
+//	go build -ldflags "-X main.version=<version>"
+var version = "dev"
+
 func usage() {
-	fmt.Printf("%s - keeps your Mac awake by nudging the mouse cursor\n\n", appName)
+	fmt.Printf("%s %s - keeps your Mac awake by nudging the mouse cursor\n\n", appName, version)
 	fmt.Println("Usage:")
 	fmt.Printf("  %s [interval]    Toggle on/off (starts if stopped, stops if running)\n", appName)
 	fmt.Printf("  %s status        Show whether it is running\n", appName)
+	fmt.Printf("  %s -v, --version Show the version\n", appName)
 	fmt.Printf("  %s -h, --help    Show this help\n\n", appName)
 	fmt.Println("Interval:")
 	fmt.Println("  Seconds (e.g. 90) or a duration (e.g. 90s, 2m, 1m30s).")
@@ -242,6 +248,9 @@ func main() {
 			return
 		case "status":
 			status()
+			return
+		case "-v", "--version", "version":
+			fmt.Printf("%s %s\n", appName, version)
 			return
 		case "-h", "--help", "help":
 			usage()

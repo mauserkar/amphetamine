@@ -2,7 +2,8 @@ APP     := amphetamine
 CMD     := ./cmd/amphetamine
 BIN_DIR := bin
 BINARY  := $(BIN_DIR)/$(APP)
-LDFLAGS := -s -w
+VERSION := $(shell cat VERSION 2>/dev/null || echo dev)
+LDFLAGS := -s -w -X main.version=$(VERSION)
 
 .PHONY: all build universal install vet fmt fmt-check clean
 

@@ -32,6 +32,7 @@ amphetamine 60       # start, moving the cursor every 60 seconds
 amphetamine 2m       # start, moving the cursor every 2 minutes
 amphetamine          # run again to stop it
 amphetamine status   # show whether it is running
+amphetamine --version # show the version
 amphetamine --help   # full help
 ```
 
@@ -60,7 +61,9 @@ make universal
 Without `make`:
 
 ```sh
-CGO_ENABLED=1 go build -trimpath -ldflags="-s -w" -o bin/amphetamine ./cmd/amphetamine
+CGO_ENABLED=1 go build -trimpath \
+  -ldflags="-s -w -X main.version=$(cat VERSION)" \
+  -o bin/amphetamine ./cmd/amphetamine
 ```
 
 Install it into `/usr/local/bin` with `make install` (may require `sudo`).
@@ -69,7 +72,6 @@ Install it into `/usr/local/bin` with `make install` (may require `sudo`).
 
 The [`Release`](.github/workflows/release.yml) workflow builds the binaries
 on every push and pull request. Pushing a tag like `v1.0.0` publishes a
-GitHub release with the binaries attached as raw files (no archives):
 
 - `amphetamine` — universal binary (arm64 + amd64)
 - `amphetamine-darwin-arm64` — Apple Silicon
