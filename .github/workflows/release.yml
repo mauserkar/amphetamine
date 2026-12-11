@@ -1,0 +1,95 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build universal macOS binary
+    runs-on: macos-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Check formatting
+        run: |
+          set -euo pipefail
+          unformatted="$(gofmt -l ./cmd)"
+          if [ -n "$unformatted" ]; then
+            echo "The following files are not gofmt-formatted:"
+            echo "$unformatted"
+            exit 1
+          fi
+
+      - name: Vet
+        run: go vet ./...
+
+      - name: Build per-architecture binaries
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          CGO_ENABLED=1 GOOS=darwin GOARCH=arm64 \
+            go build -trimpath -ldflags="-s -w" -o dist/amphetamine-darwin-arm64 ./cmd/amphetamine
+          CGO_ENABLED=1 GOOS=darwin GOARCH=amd64 \
+            go build -trimpath -ldflags="-s -w" -o dist/amphetamine-darwin-amd64 ./cmd/amphetamine
+
+      - name: Create universal binary
+        run: |
+          set -euo pipefail
+          lipo -create \
+            -output dist/amphetamine \
+            dist/amphetamine-darwin-arm64 \
+            dist/amphetamine-darwin-amd64
+          rm -f dist/amphetamine-darwin-arm64 dist/amphetamine-darwin-amd64
+          lipo -info dist/amphetamine
+          file dist/amphetamine
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: amphetamine-darwin-universal
+          path: dist/amphetamine
+          if-no-files-found: error
+
+  release:
+    name: Publish GitHub release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download build artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: amphetamine-darwin-universal
+          path: dist
+
+      - name: Generate checksum
+        run: |
+          set -euo pipefail
+          cd dist
+          sha256sum amphetamine > amphetamine_sha256.txt
+          cat amphetamine_sha256.txt
+
+      - name: Create release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/amphetamine
+            dist/amphetamine_sha256.txt
+          generate_release_notes: true
+          fail_on_unmatched_files: true

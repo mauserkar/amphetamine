@@ -1,0 +1,11 @@
+# Build output
+/bin/
+/dist/
+
+# macOS
+.DS_Store
+
+# Editor / IDE
+.idea/
+.vscode/
+*.swp
