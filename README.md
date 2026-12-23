@@ -24,6 +24,13 @@ xattr -d com.apple.quarantine amphetamine 2>/dev/null || true
 sudo mv amphetamine /usr/local/bin/
 ```
 
+To download a specific version, use the tag name in the URL:
+
+```sh
+curl -L -o amphetamine \
+  https://github.com/mauserkar/amphetamine/releases/download/1.1.3/amphetamine
+```
+
 ## Usage
 
 ```sh
@@ -71,7 +78,7 @@ Install it into `/usr/local/bin` with `make install` (may require `sudo`).
 ## Releases
 
 The [`Release`](.github/workflows/release.yml) workflow builds the binaries
-on every push and pull request. Pushing a tag like `v1.0.0` publishes a
+on every push and pull request. Pushing a tag like `1.0.0` publishes a
 
 - `amphetamine` — universal binary (arm64 + amd64)
 - `amphetamine-darwin-arm64` — Apple Silicon
