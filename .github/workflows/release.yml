@@ -95,7 +95,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           name: amphetamine ${{ github.ref_name }}
-          body_path: release_notes.md
+          generate_release_notes: true
           files: |
             bin/amphetamine
             bin/amphetamine-darwin-arm64
